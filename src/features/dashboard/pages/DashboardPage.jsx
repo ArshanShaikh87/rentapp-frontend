@@ -4,15 +4,19 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getSocieties } from "../../societies/service/societyService";
 import { getProperties } from "../../properties/service/propertyService";
+import { getTenants } from "../../tenants/service/tenantService";
+
+// One failed request should not blank the whole dashboard: a count that cannot be loaded becomes null ("—").
+const countOf = (request, filter = () => true) =>
+  request.then((rows) => rows.filter(filter).length).catch(() => null);
 
 // Module-level so the reference stays stable for useAsyncData.
 function loadOverview() {
-  return Promise.all([getSocieties(), getProperties()]).then(
-    ([societies, properties]) => ({
-      societies: societies.length,
-      properties: properties.length,
-    })
-  );
+  return Promise.all([
+    countOf(getSocieties()),
+    countOf(getProperties()),
+    countOf(getTenants(), (tenant) => tenant.isActive),
+  ]).then(([societies, properties, tenants]) => ({ societies, properties, tenants }));
 }
 
 // Owner dashboard home. Rendered inside OwnerLayout.
@@ -20,27 +24,29 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { data, loading } = useAsyncData(loadOverview);
 
+  const show = (value) => (loading ? "…" : value ?? "—");
+
   const cards = [
     {
       title: "Total Societies",
       icon: Building2,
       to: "/societies",
-      value: loading ? "…" : data?.societies ?? "—",
-      hint: data ? "Active societies" : "Unable to load",
+      value: show(data?.societies),
+      hint: "Active societies",
     },
     {
       title: "Total Properties",
       icon: House,
       to: "/properties",
-      value: loading ? "…" : data?.properties ?? "—",
-      hint: data ? "Active properties" : "Unable to load",
+      value: show(data?.properties),
+      hint: "Active properties",
     },
     {
       title: "Active Tenants",
       icon: Users,
       to: "/tenants",
-      value: "—",
-      hint: "Coming soon",
+      value: show(data?.tenants),
+      hint: "Tenants who can log in",
     },
     {
       title: "Pending Payments",

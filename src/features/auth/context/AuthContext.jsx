@@ -57,6 +57,12 @@ export function AuthProvider({ children }) {
     await logoutUser();
     setUser(null);
   }
+  
+  // Forget the user locally without calling the backend
+  // (used after a password change, when the server already ended the session).
+  function clearSession() {
+    setUser(null);
+  }
 
   const value = {
     user,
@@ -64,6 +70,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(user),
     login,
     logout,
+    clearSession,
   };
 
   return (

@@ -1,58 +1,84 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
+import { CreditCard, Receipt, User, Zap } from "lucide-react";
+import Notice from "../../../components/ui/Notice";
 import { useAuth } from "../../auth/context/AuthContext";
-import ThemeToggle from "../../../components/ui/ThemeToggle";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { getMyProfile } from "../../tenants/service/tenantService";
 
+const upcoming = [
+  { title: "Rent bills", icon: Receipt },
+  { title: "Utility bills", icon: Zap },
+  { title: "Payments", icon: CreditCard },
+];
+
+function Detail({ label, value }) {
+  return (
+    <div>
+      <p className="mb-0 text-xs text-text-soft">{label}</p>
+      <p className="mb-0 mt-0.5 text-sm font-medium text-text">{value || "—"}</p>
+    </div>
+  );
+}
+
+// Tenant home. Rendered inside TenantLayout.
 export default function TenantDashboardPage() {
-  const { user, logout } = useAuth();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    setError("");
-
-    try {
-      await logout();
-    } catch (err) {
-      setError(err.message || "Unable to logout. Please try again.");
-      setLoggingOut(false);
-    }
-  }
+  const { user } = useAuth();
+  const { data: profile, loading, error } = useAsyncData(getMyProfile);
 
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <header className="flex items-center justify-between border-b border-border bg-surface px-6 py-4">
-        <h1 className="mb-0 text-xl font-semibold">
-          Rent<span className="text-secondary">App</span>
+    <div className="space-y-8">
+      <section>
+        <p className="mb-0 text-sm text-text-soft">Tenant dashboard</p>
+        <h1 className="mb-0 mt-2 text-2xl font-semibold text-text">
+          Welcome back, {profile?.fullName ?? user?.loginId}!
         </h1>
+        <p className="mb-0 mt-2 text-sm text-text-soft">
+          View your rent bills, utility bills and payment information.
+        </p>
+      </section>
 
-        <div className="flex items-center gap-3">
-          <ThemeToggle variant="icon" />
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
-          >
-            {loggingOut ? "Logging out..." : "Logout"}
-          </button>
+      {!loading && error && <Notice>{error}</Notice>}
+
+      <section className="rounded-2xl border border-border bg-surface p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-surface-secondary p-3 text-secondary">
+              <User size={21} />
+            </div>
+            <h2 className="mb-0 font-semibold text-text">Your details</h2>
+          </div>
+          <Link to="/profile" className="text-sm font-medium text-secondary">
+            Edit profile
+          </Link>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-10">
-        <h2 className="text-2xl font-semibold">Welcome back, {user?.loginId}!</h2>
-
-        <section className="mt-8 rounded-2xl border border-border bg-surface p-8">
-          <h3 className="text-xl font-semibold">Tenant Dashboard</h3>
-          <p className="mb-0 mt-3 text-sm text-text-soft">
-            View your rent bills, utility bills and payment information.
-          </p>
-        </section>
-
-        {error && (
-          <p className="mt-5 text-sm text-danger" role="alert">{error}</p>
+        {loading ? (
+          <p className="mb-0 mt-5 text-sm text-text-soft">Loading your details...</p>
+        ) : (
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Detail label="Full name" value={profile?.fullName} />
+            <Detail label="Email" value={profile?.email ?? user?.loginId} />
+            <Detail label="Phone" value={profile?.phoneNo} />
+          </div>
         )}
-      </main>
+      </section>
+
+      <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        {upcoming.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.title} className="rounded-2xl border border-border bg-surface p-5">
+              <div className="flex items-center justify-between">
+                <p className="mb-0 text-sm font-medium text-text-soft">{item.title}</p>
+                <div className="rounded-xl bg-surface-secondary p-3 text-secondary">
+                  <Icon size={20} />
+                </div>
+              </div>
+              <p className="mb-0 mt-5 text-sm text-text-soft">Coming soon</p>
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
