@@ -4,6 +4,7 @@ import {
   Building2,
   House,
   Users,
+  KeyRound,
   CreditCard,
   ChartNoAxesCombined,
   Settings,
@@ -14,6 +15,7 @@ const navigationItems = [
   { label: "Societies", to: "/societies", icon: Building2 },
   { label: "Properties", to: "/properties", icon: House },
   { label: "Tenants", to: "/tenants", icon: Users },
+  { label: "Tenancies", to: "/tenancies", icon: KeyRound },
   { label: "Payments", to: "/payments", icon: CreditCard },
   { label: "Reports", to: "/reports", icon: ChartNoAxesCombined },
 ];

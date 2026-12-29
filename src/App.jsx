@@ -11,6 +11,7 @@ import TenantsPage from "./features/tenants/pages/TenantsPage";
 import TenantProfilePage from "./features/tenants/pages/TenantProfilePage";
 import ChangePasswordPage from "./features/auth/pages/ChangePasswordPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
+import TenanciesPage from "./features/tenancies/pages/TenanciesPage";
 
 function Splash() {
   return (
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/payments" element={<ComingSoonPage title="Payments" />} />
           <Route path="/reports" element={<ComingSoonPage title="Reports" />} />
           <Route path="/settings" element={<ComingSoonPage title="Settings" />} />
+          <Route path="/tenancies" element={<TenanciesPage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
       </Routes>

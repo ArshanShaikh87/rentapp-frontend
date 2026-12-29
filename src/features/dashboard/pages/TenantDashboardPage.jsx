@@ -4,6 +4,7 @@ import Notice from "../../../components/ui/Notice";
 import { useAuth } from "../../auth/context/AuthContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getMyProfile } from "../../tenants/service/tenantService";
+import MyTenancyCard from "../../tenancies/components/MyTenancyCard";
 
 const upcoming = [
   { title: "Rent bills", icon: Receipt },
@@ -62,6 +63,8 @@ export default function TenantDashboardPage() {
           </div>
         )}
       </section>
+
+      <MyTenancyCard />
 
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         {upcoming.map((item) => {
